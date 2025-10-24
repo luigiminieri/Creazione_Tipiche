@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Generatore Tipiche IEC104 — 100% Browser</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="preconnect" href="https://cdn.sheetjs.com" crossorigin>
+  <style>
+    :root { --bg:#0f172a; --card:#111827; --muted:#94a3b8; --text:#e5e7eb; --accent:#22d3ee; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,Noto Sans,sans-serif; background: linear-gradient(180deg,#0b1022,#0f172a 40%); color: var(--text); }
+    .wrap { max-width: 980px; margin: 40px auto; padding: 0 16px; }
+    .card { background: rgba(17,24,39,0.75); border: 1px solid rgba(255,255,255,0.06); border-radius: 18px; padding: 20px; box-shadow: 0 10px 30px rgba(0,0,0,.35); backdrop-filter: blur(6px); }
+    h1 { font-size: 28px; margin: 0 0 8px; letter-spacing: 0.3px; }
+    .muted { color: var(--muted); margin: 0 0 16px; }
+    label { font-size: 14px; color: var(--muted); display: block; margin: 14px 0 6px; }
+    select, input[type="number"], input[type="text"], textarea, input[type="file"] {
+      width: 100%; padding: 12px 14px; background: #0b1220; color: var(--text);
+      border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; outline: none;
+    }
+    input::file-selector-button {
+      margin-right: 12px; border: none; background: var(--accent); color:#001018; padding: 10px 14px;
+      border-radius: 10px; cursor: pointer; font-weight: 600;
+    }
+    .row { display: grid; grid-template-columns: repeat(12, 1fr); gap: 16px; }
+    .col-6 { grid-column: span 6; }
+    .col-4 { grid-column: span 4; }
+    .col-3 { grid-column: span 3; }
+    .col-12 { grid-column: span 12; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 10px; padding: 12px 16px; border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.1); background: linear-gradient(180deg,#0ea5e9,#22d3ee);
+      color:#00202a; font-weight: 700; cursor: pointer; margin-top: 16px;
+      box-shadow: 0 10px 24px rgba(34,211,238,.2);
+    }
+    .btn:disabled { opacity: .6; cursor: not-allowed; }
+    .pill { display:inline-block; padding:6px 10px; border-radius:999px; background:#0b1220; border:1px solid rgba(255,255,255,.08); color:var(--muted); font-size:12px; }
+    .preview { white-space: pre-wrap; background:#0b1220; border:1px dashed rgba(255,255,255,.12); border-radius:12px; padding:12px; }
+    .hr { height:1px; background: linear-gradient(90deg, transparent, rgba(255,255,255,.12), transparent); margin: 20px 0; }
+    a.link { color: var(--accent); text-decoration: none; border-bottom:1px dashed rgba(34,211,238,.5); }
+    small { color: var(--muted); }
+    @media (max-width: 880px){ .col-6, .col-4, .col-3 { grid-column: span 12; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>⚙️ Generatore Tipiche IEC104</h1>
+      <p class="muted">UI 100% client‑side: carichi il template Excel, compili i campi, e scarichi il risultato. Nessun server.</p>
+
+      <div class="row">
+        <div class="col-6">
+          <label>📄 Template Excel (es. <em>Template_Milano.xlsx</em>)</label>
+          <input type="file" id="file" accept=".xlsx,.xls" />
+          <small>Devono esserci i fogli <code>IEC104_DiscreteSignals</code> e <code>IEC104_AnalogSignals</code> con intestazioni a riga 4.</small>
+        </div>
+        <div class="col-6">
+          <div style="margin-top: 32px;">
+            <span class="pill">Foglio: Discrete + Analog</span>
+            <span class="pill">Header index: 3</span>
+            <span class="pill">Export: Tipica.xlsx</span>
+          </div>
+        </div>
+
+        <div class="col-4">
+          <label>Cabina</label>
+          <select id="inputCabina"></select>
+        </div>
+        <div class="col-4">
+          <label>ASDU RTU</label>
+          <input id="inputAsdu" type="number" min="0" value="0" />
+          <small class="muted">Verrà formattato come 5 cifre (zfill).</small>
+        </div>
+        <div class="col-4">
+          <label>Tipologia Stallo</label>
+          <select id="inputTipologia"></select>
+        </div>
+
+        <div class="col-3">
+          <label>Numero stallo (J)</label>
+          <input id="inputJ" type="number" min="0" value="0" />
+        </div>
+        <div class="col-3">
+          <label>Stallo in servizio?</label>
+          <select id="inputActive">
+            <option value="0">No</option>
+            <option value="1">Sì</option>
+          </select>
+        </div>
+        <div class="col-3">
+          <label>Numero stallo (se in servizio)</label>
+          <input id="inputNumero" type="number" min="0" value="1" />
+        </div>
+        <div class="col-3">
+          <label>Nome Bay</label>
+          <input id="nomeBayInput" type="text" placeholder="Es. MT1_SbarraA" />
+        </div>
+
+        <div class="col-6">
+          <label>Voltaggio</label>
+          <select id="inputVolt">
+            <option value="0">0 - 23KV</option>
+            <option value="1">1 - 15KV</option>
+            <option value="2">2 - 9KV</option>
+          </select>
+        </div>
+        <div class="col-6">
+          <label>Segnali da configurare (separati da virgola)</label>
+          <input id="sigInput" type="text" placeholder="Es. 1, 5, 12, 103" />
+        </div>
+
+        <div class="col-12">
+          <button id="go" class="btn" disabled>Genera Tipica.xlsx</button>
+        </div>
+
+        <div class="col-12">
+          <div class="hr"></div>
+          <h3>Anteprima</h3>
+          <div id="preview" class="preview">Carica un template e compila i campi, poi premi "Genera".</div>
+          <div class="hr"></div>
+          <small>
+            Note: la generazione sostituisce nelle colonne previste i placeholder
+            <code>#ID#</code>, <code>#RTU#</code>, <code>#AOR#</code>, <code>#CABINA#</code>, <code>#COORD#</code>, <code>#BAY#</code>.<br/>
+            Le righe vengono selezionate quando <code>Input Coordinates</code> contiene <code>#COORD#XYZ</code> per ciascun segnale immesso.<br/>
+            ⚠️ <strong>Nota operativa:</strong> come nello script Python, il file è pensato per generare la tipica ma <em>non è direttamente importabile</em>. Ricorda di aggiungere i simboli a vista.
+          </small>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SheetJS -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+
+  <script>
+    // ---------------- Costanti/listini come nello script Python ----------------
+    const cabine = ["","B. MARCELLO", "GADIO", "LAMBRATE", "MUSOCCO", "NORD", "OVEST", "ROGOREDO", "SUD", "PORTA VENEZIA", "VIGENTINA", "PORTA VOLTA", "PONZIO" , "BRUNELLESCHI" , "COMASINA" , "CARACCIOLO" , "LORETO" , "MUGELLO" , "" , "BASSI" , "PO" , "SAVONA" , "SAN DIONIGI" , "SUZZANI" , "TRENTO" , "ROZZANO" , "SAN CRISTOFORO"];
+    const cabineRTU = ["","BMARCELLO", "GADIO", "LAMBRATE", "MUSOCCO", "NORD", "OVEST", "ROGOREDO", "SUD", "PVENEZIA", "VIGENTINA", "PVOLTA", "PONZIO" , "BRUNELLESCHI" , "COMASINA" , "CARACCIOLO" , "LORETO" , "MUGELLO" , "" , "BASSI" , "PO" , "SAVONA" , "SDIONIGI" , "SUZZANI" , "TRENTO" , "ROZZANO" , "SCRISTOFORO"];
+    const cabineAOR = ["" , "BM" , "GA" , "LA" , "MS" , "NO" , "OV" , "RG" , "SU" , "VE" , "VI" , "PV" , "PZ" , "BR" , "CO" , "CR" , "LO" , "MU" , "" , "BA" , "PO" , "SV" , "SD" , "SZ" , "TN" , "RZ" , "SC"];
+    const tipologiaStallo = ["Radiale" , "Congiuntore" , "Interconessione" , "MisuraSbarra" , "SecondarioTrafo" , "TSA" , "TFN"];
+    const sheets = ["IEC104_DiscreteSignals", "IEC104_AnalogSignals"];
+    const column2Change = [
+      "Signal Name","Remote Unit","Signal AOR Group","Substation","Bay","Device",
+      "Remote Point Name","Remote Point Custom ID","Input Coordinates","Output Coordinates"
+    ];
+    const headerIndex = 3; // header row index in 0-based (riga 4 nel file)
+
+    // ---------------- Populate selects ----------------
+    const cabSel = document.getElementById("inputCabina");
+    cabine.slice(1).forEach((name, idx) => {
+      const opt = document.createElement("option");
+      opt.value = (idx+1);
+      opt.textContent = `${idx+1} - ${name}`;
+      cabSel.appendChild(opt);
+    });
+
+    const tipSel = document.getElementById("inputTipologia");
+    tipologiaStallo.forEach((name, idx) => {
+      const opt = document.createElement("option");
+      opt.value = idx;
+      opt.textContent = `${idx} - ${name}`;
+      tipSel.appendChild(opt);
+    });
+
+    const fileInput = document.getElementById("file");
+    const goBtn = document.getElementById("go");
+    const preview = document.getElementById("preview");
+
+    let wb = null; // Workbook caricato
+
+    fileInput.addEventListener("change", async (ev) => {
+      const f = ev.target.files?.[0];
+      if(!f){ wb = null; goBtn.disabled = true; return; }
+      const ab = await f.arrayBuffer();
+      wb = XLSX.read(ab, { type: "array" });
+      // Check sheets
+      const missing = sheets.filter(s => !wb.SheetNames.includes(s));
+      if(missing.length){
+        preview.textContent = `❌ Mancano i fogli richiesti: ${missing.join(", ")}`;
+        goBtn.disabled = true;
+      } else {
+        preview.textContent = `✅ Template caricato. Fogli trovati: ${sheets.join(", ")}`;
+        goBtn.disabled = false;
+      }
+    });
+
+    function buildOutputs({inputCabina, inputAsdu, inputTipologia, inputJ, inputActive, inputNumero, inputVolt}){
+      const outputCabina = "MI" + String(inputCabina) + "-" + cabine[inputCabina];
+      // Asdu zero-padded a 5 cifre come nello script Python (zfill(5))
+      const outputRTU = "RTU_" + cabineRTU[inputCabina] + "_" + String(inputAsdu).padStart(5,"0");
+      const outputAOR = (inputActive ? ("MI-CP-" + cabineAOR[inputCabina]) : "MI-CP-TAM");
+      let outputNomeId = "MI" + String(inputCabina).padStart(2,"0") + "MT" + String(inputVolt);
+
+      if(inputActive){
+        const n2 = String(parseInt(inputNumero||0,10)).padStart(2,"0");
+        if(inputTipologia === 0) outputNomeId += "F0" + n2;
+        else if(inputTipologia === 1) outputNomeId += "CG" + n2;
+        else if(inputTipologia === 2) outputNomeId += "I0" + n2;
+        else if(inputTipologia === 3) outputNomeId += "SB" + n2;
+        else if(inputTipologia === 4) outputNomeId += "T" + n2 + "S";
+        else if(inputTipologia === 5) outputNomeId += "TSA" + n2;
+        else if(inputTipologia === 6) outputNomeId += "TFN" + n2;
+      } else {
+        outputNomeId += "J0" + String(inputJ).padStart(2,"0");
+      }
+      return {outputCabina, outputRTU, outputAOR, outputNomeId};
+    }
+
+    function parseSigList(raw){
+      if(!raw) return [];
+      return raw.split(",").map(s => s.trim()).filter(v => /^\d+$/.test(v));
+    }
+
+    function sheet_to_df(ws){
+      const aoa = XLSX.utils.sheet_to_json(ws, { header:1, raw:false });
+      if(aoa.length <= headerIndex) return { columns:[], rows:[] };
+      const headers = aoa[headerIndex];
+      const rows = aoa.slice(headerIndex+1);
+      // map each row to object by headers
+      const df = rows.map(r => {
+        const obj = {};
+        headers.forEach((h, i) => { obj[String(h||"")] = (r[i] ?? ""); });
+        return obj;
+      });
+      return { columns: headers.map(h=>String(h||"")), rows: df };
+    }
+
+    function df_to_sheet(columns, rows){
+      const aoa = [columns, ...rows.map(r => columns.map(c => r[c]??""))];
+      return XLSX.utils.aoa_to_sheet(aoa);
+    }
+
+    function processTemplate(sigList, outputs, inputJ, nomeBayInput){
+      const {outputCabina, outputRTU, outputAOR, outputNomeId} = outputs;
+      const changes = {
+        "#ID#": outputNomeId,
+        "#RTU#": outputRTU,
+        "#AOR#": outputAOR,
+        "#CABINA#": outputCabina,
+        "#COORD#": "1" + String(inputJ).padStart(2,"0"),
+        "#BAY#": String(nomeBayInput || "").trim()
+      };
+
+      const outTables = {};
+      sheets.forEach(sheetName => {
+        const ws = wb.Sheets[sheetName];
+        const { columns, rows } = sheet_to_df(ws);
+        if(columns.length === 0){ outTables[sheetName] = {columns:[], rows:[]}; return; }
+
+        const inputCoordCol = "Input Coordinates";
+        if(!columns.includes(inputCoordCol)){
+          outTables[sheetName] = {columns, rows:[]};
+          return;
+        }
+
+        const newRows = [];
+        sigList.forEach(coord => {
+          const needle = "#COORD#" + String(coord).padStart(3,"0");
+          rows.forEach(row => {
+            const val = String(row[inputCoordCol] ?? "");
+            if(val.includes(needle)){
+              const copy = {...row};
+              column2Change.forEach(col => {
+                if(col in copy){
+                  let s = String(copy[col] ?? "");
+                  Object.entries(changes).forEach(([find, replace]) => {
+                    const esc = find.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                    s = s.replace(new RegExp(esc,'g'), String(replace));
+                  });
+                  copy[col] = s;
+                }
+              });
+              newRows.push(copy);
+            }
+          });
+        });
+
+        outTables[sheetName] = { columns, rows: newRows };
+      });
+
+      return outTables;
+    }
+
+    function downloadExcel(tables){
+      const outWB = XLSX.utils.book_new();
+      Object.entries(tables).forEach(([name, t]) => {
+        const ws = df_to_sheet(t.columns, t.rows);
+        XLSX.utils.book_append_sheet(outWB, ws, name);
+      });
+      XLSX.writeFile(outWB, "Tipica.xlsx");
+    }
+
+    function showPreview(outputs, sigList, tables, nomeBayInput){
+      const lines = [];
+      lines.push(`Cabina: ${outputs.outputCabina}`);
+      lines.push(`RTU: ${outputs.outputRTU}`);
+      lines.push(`AOR: ${outputs.outputAOR}`);
+      lines.push(`Nome ID: ${outputs.outputNomeId}`);
+      lines.push(`Bay: ${nomeBayInput || "-"}`);
+      lines.push(`Segnali: ${sigList.join(", ") || "-"}`);
+      lines.push("");
+      Object.entries(tables).forEach(([name, t]) => {
+        lines.push(`Sheet ${name}: ${t.rows.length} righe`);
+      });
+      preview.textContent = lines.join("\n");
+    }
+
+    goBtn.addEventListener("click", () => {
+      if(!wb){ preview.textContent = "Carica prima un template."; return; }
+      const inputCabina = parseInt(document.getElementById("inputCabina").value, 10);
+      const inputAsdu = parseInt(document.getElementById("inputAsdu").value, 10) || 0;
+      const inputTipologia = parseInt(document.getElementById("inputTipologia").value, 10);
+      const inputJ = parseInt(document.getElementById("inputJ").value, 10) || 0;
+      const inputActive = parseInt(document.getElementById("inputActive").value, 10);
+      const inputNumero = parseInt(document.getElementById("inputNumero").value, 10) || 0;
+      const inputVolt = parseInt(document.getElementById("inputVolt").value, 10);
+      const nomeBayInput = document.getElementById("nomeBayInput").value || "";
+      const sigInput = document.getElementById("sigInput").value;
+
+      const sigList = parseSigList(sigInput);
+      if(sigList.length === 0){
+        preview.textContent = "Inserisci almeno un segnale valido (solo numeri, separati da virgola).";
+        return;
+      }
+
+      const outputs = buildOutputs({inputCabina,inputAsdu,inputTipologia,inputJ,inputActive,inputNumero,inputVolt});
+      const tables = processTemplate(sigList, outputs, inputJ, nomeBayInput);
+      showPreview(outputs, sigList, tables, nomeBayInput);
+      downloadExcel(tables);
+    });
+  </script>
+</body>
+</html>
